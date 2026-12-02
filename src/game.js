@@ -31,6 +31,7 @@
   const result = document.getElementById('raid-result');
   const resultTitle = document.getElementById('result-title');
   const resultText = document.getElementById('result-text');
+  const demoOffer = document.getElementById('result-demo-offer');
   const retryButton = document.getElementById('result-retry');
   const resultCollectionButton = document.getElementById('result-collection');
   const resultMarketButton = document.getElementById('result-market');
@@ -70,7 +71,6 @@
   let displayedGroundItems = '';
   let stage = stages[0];
   let objectiveRoom = '';
-  let nextStage = null;
   let patrolCones = new WeakMap();
   let raid = null;
   let raidEquipment = null;
@@ -403,26 +403,24 @@
     openGroundId = null;
     autoTarget = -1;
     const success = raid.state === 'extracted';
+    const demoCleared = success && raid.bag.includes(stage.objective);
     const paidGear = deployedGearNames();
     if (!success) profile.forfeitWeapon(raidEquipment);
     result.dataset.outcome = raid.state;
     const reds = raid.bag.filter(id => items[id].rarity === 'red').length;
     const redMessage = reds ? ` Relics added to the collection: ${reds}.` : '';
     const storageMessage = profile.saved ? 'Sell them from storage for UD.' : 'Stored for this session.';
-    resultTitle.textContent = success ? 'Extraction Complete' : raid.failure === 'timeout' ? 'Time Expired' : 'Raid Failed';
+    resultTitle.textContent = demoCleared ? 'Demo Complete' : success ? 'Extraction Complete'
+      : raid.failure === 'timeout' ? 'Time Expired' : 'Raid Failed';
     if (!success) resultText.textContent = 'You lost the loot carried on this raid.';
     else if (raid.bag.length) resultText.textContent = `Items extracted: ${raid.bag.length}. ${storageMessage}${redMessage}`;
     else resultText.textContent = 'You extracted safely with an empty pack.';
     if (paidGear) resultText.textContent += success ? ` Gear recovered: ${paidGear}.` : ` Gear lost: ${paidGear}. Buy replacements in the shop.`;
-    if (nextStage) resultText.textContent += ` Stage ${nextStage} unlocked.`;
-    else if (success && raid.bag.includes(stage.objective)) {
-      resultText.textContent += profile.completedStages.length === stages.length
-        ? ` All ${stages.length} stages cleared.`
-        : ' Stage objective complete.';
-    } else if (success && !profile.completedStages.includes(stage.id)) {
+    if (success && !demoCleared) {
       resultText.textContent += ` Extract ${items[stage.objective].name} to clear this stage.`;
     }
     if (manualBonus > 0) resultText.textContent += ` Manual fire bonus: +${manualBonus} UD.`;
+    demoOffer.hidden = !demoCleared;
     resultMarketButton.hidden = !success || !raid.bag.length;
     resetButton.disabled = true;
     result.hidden = false;
@@ -651,9 +649,7 @@
       const returnedGear = raidEquipment;
       profile.withWriteLock(() => {
         profile.refresh(false);
-        const previouslyUnlocked = profile.unlockedStage;
         const { manualBonus } = profile.settleExtraction(completedRaid.bag, completedStageId, returnedGear);
-        if (profile.unlockedStage > previouslyUnlocked) nextStage = profile.unlockedStage;
         return manualBonus;
       }).then(manualBonus => {
         if (raid === completedRaid) showResult(manualBonus);
@@ -783,7 +779,6 @@
       kind: 'search', id: site.id, point: cellCenter(site), objective: Boolean(site.guaranteedItem),
     }));
     objectiveRoom = roomAt(deployment.lootSites.find(site => site.guaranteedItem));
-    nextStage = null;
     patrolCones = new WeakMap();
     raid = globalThis.createStationRaid(deployment.lootSites, { capacity: pack.capacity });
     Object.assign(position, cellCenter(world.spawn));
@@ -836,7 +831,7 @@
     raid = null;
     raidEquipment = null;
     touch = null;
-    lobby.show(nextStage ?? undefined);
+    lobby.show();
     if (section) lobby.open(section);
   }
 

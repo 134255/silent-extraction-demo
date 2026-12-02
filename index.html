@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a1018">
-  <title>Silent Extraction</title>
+  <title>Silent Extraction Demo</title>
   <!-- Bump the shared asset version when deploying changes to these files. -->
-  <link rel="stylesheet" href="styles.css?v=15">
-  <link rel="stylesheet" href="lobby.css?v=15">
-  <script defer src="src/map.js?v=15"></script>
-  <script defer src="src/geometry.js?v=15"></script>
-  <script defer src="src/deployment.js?v=15"></script>
-  <script defer src="src/art.js?v=15"></script>
-  <script defer src="src/loot.js?v=15"></script>
-  <script defer src="src/campaign.js?v=15"></script>
-  <script defer src="src/equipment.js?v=15"></script>
-  <script defer src="src/combat.js?v=15"></script>
-  <script defer src="src/raid.js?v=15"></script>
-  <script defer src="src/profile.js?v=15"></script>
-  <script defer src="src/lobby.js?v=15"></script>
-  <script defer src="src/game.js?v=15"></script>
+  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="lobby.css?v=16">
+  <script defer src="src/map.js?v=16"></script>
+  <script defer src="src/geometry.js?v=16"></script>
+  <script defer src="src/deployment.js?v=16"></script>
+  <script defer src="src/art.js?v=16"></script>
+  <script defer src="src/loot.js?v=16"></script>
+  <script defer src="src/campaign.js?v=16"></script>
+  <script defer src="src/equipment.js?v=16"></script>
+  <script defer src="src/combat.js?v=16"></script>
+  <script defer src="src/raid.js?v=16"></script>
+  <script defer src="src/profile.js?v=16"></script>
+  <script defer src="src/lobby.js?v=16"></script>
+  <script defer src="src/game.js?v=16"></script>
 </head>
 <body>
   <main class="lobby" id="station-lobby">
@@ -35,17 +35,15 @@
     <div class="lobby-grid">
       <section class="prep-brief" aria-labelledby="prep-title">
         <div class="prep-title">
-          <p>Solo raid</p>
+          <p>Free Demo · Stage 1</p>
           <h2 id="prep-title">Mission Brief</h2>
           <span class="prep-time"><span aria-hidden="true"></span>Time limit <b>03:00</b></span>
-          <button class="prep-stage" id="lobby-stage-picker" type="button" data-open="stages" aria-haspopup="dialog">
-            <span class="prep-stage-number" id="lobby-stage-number">Stage 01</span>
+          <div class="prep-stage">
             <span class="prep-stage-copy">
               <strong id="lobby-stage-name"></strong>
               <span id="lobby-stage-objective"></span>
             </span>
-            <span class="prep-stage-arrow" aria-hidden="true">›</span>
-          </button>
+          </div>
         </div>
         <div class="prep-radar" aria-hidden="true">
           <span></span><span></span><span></span>
@@ -165,6 +163,10 @@
             <div class="result-card">
               <h2 id="result-title" tabindex="-1"></h2>
               <p id="result-text"></p>
+              <div class="demo-offer" id="result-demo-offer" hidden>
+                <p>The full Windows edition includes all 50 stages and 2–4-player LAN matches.</p>
+                <a class="button button-collection" href="https://134255.itch.io/silent-extraction" target="_blank" rel="noopener noreferrer">Full edition on itch.io</a>
+              </div>
               <div class="result-actions">
                 <button class="button button-collection" id="result-collection" type="button" aria-haspopup="dialog">View Relics</button>
                 <button class="button button-quiet" id="result-market" type="button" aria-haspopup="dialog">Sell Cargo</button>

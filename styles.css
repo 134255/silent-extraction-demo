@@ -481,6 +481,8 @@ progress::-moz-progress-bar { background: var(--mint); }
 
 .result-card {
   width: min(100%, 360px);
+  max-height: 100%;
+  overflow: auto;
   padding: clamp(14px, 4vw, 26px);
   border: 1px solid #667a80;
   border-top: 2px solid var(--mint);
@@ -500,6 +502,20 @@ progress::-moz-progress-bar { background: var(--mint); }
   color: #b5c7ce;
   font-size: 13px;
   line-height: 1.55;
+}
+
+.demo-offer {
+  margin-bottom: 13px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.demo-offer p { margin: 0 0 8px; }
+
+.demo-offer .button {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
 }
 
 .result-actions {

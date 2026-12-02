@@ -4,8 +4,7 @@ globalThis.createStationProfile = function createStationProfile(storage = null) 
   const starter = globalThis.stationStartingLoadout;
   const stages = globalThis.stationStages;
   const kinds = Object.keys(starter);
-  const key = 'night-shift-station.profile.v2';
-  const legacyKey = 'night-shift-station.collection.v1';
+  const key = 'silent-extraction.demo.profile.v1';
   const pending = [];
   const issued = new WeakMap();
   const manualClearBonus = 60;
@@ -92,17 +91,6 @@ globalThis.createStationProfile = function createStationProfile(storage = null) 
   }
 
   function apply(profile, operation) {
-    if (operation.type === 'purchase-stage') {
-      if (operation.stageId !== profile.unlockedStage + 1) return false;
-      const stage = stages[operation.stageId - 1];
-      if (stage?.id !== operation.stageId || !count(stage.unlockPrice) || profile.balance < stage.unlockPrice) {
-        return false;
-      }
-      profile.balance -= stage.unlockPrice;
-      profile.unlockedStage = stage.id;
-      return true;
-    }
-
     if (operation.type === 'issue-loadout') {
       let changed = false;
       for (const entry of operation.reservations) {
@@ -133,7 +121,6 @@ globalThis.createStationProfile = function createStationProfile(storage = null) 
       if (cleared && !profile.completedStages.includes(stage.id)) {
         profile.completedStages.push(stage.id);
         profile.completedStages.sort((first, second) => first - second);
-        if (stage.id === profile.unlockedStage) profile.unlockedStage = Math.min(stages.length, stage.id + 1);
       }
       let changed = operation.items.length > 0;
       for (const { kind, id, reserved } of operation.reservations) {
@@ -186,7 +173,7 @@ globalThis.createStationProfile = function createStationProfile(storage = null) 
       const raw = storage.getItem(key);
       const data = parse(raw);
       if (data) persisted = decode(data);
-      else if (raw === null) persisted = decode({ inventory: parse(storage.getItem(legacyKey)) });
+      else if (raw === null) persisted = emptyProfile();
       state = copy(persisted);
       for (const operation of pending) apply(state, operation);
       if (flush || !pending.length) writePending();
@@ -277,10 +264,6 @@ globalThis.createStationProfile = function createStationProfile(storage = null) 
       refresh();
       const lines = Object.entries(state.inventory).filter(([id]) => catalog[id].rarity !== 'red');
       return commit({ type: 'sale', lines });
-    },
-    purchaseStage(stageId) {
-      refresh();
-      return commit({ type: 'purchase-stage', stageId });
     },
     purchase: (kind, id) => select('purchase', kind, id),
     equip: (kind, id) => select('equip', kind, id),

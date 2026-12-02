@@ -94,7 +94,7 @@
 
 .prep-stage {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   width: min(100%, 370px);
@@ -107,23 +107,11 @@
   background: #15232df2;
   font-family: inherit;
   text-align: start;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.prep-stage-number {
-  padding: 5px 6px;
-  border: 1px solid #6c6654;
-  color: #eed0a8;
-  background: #2b2a29;
-  font: 700 11px / 1.25 Consolas, monospace;
-  white-space: nowrap;
 }
 
 .prep-stage-copy { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
 .prep-stage-copy strong { font-size: 14px; line-height: 1.25; }
 .prep-stage-copy > span { color: #a9bfca; font-size: 11px; line-height: 1.3; }
-.prep-stage-arrow { color: #a5bdc7; font-size: 23px; line-height: 1; }
 
 .prep-blueprint {
   position: absolute;
@@ -161,7 +149,7 @@
   text-align: start;
 }
 
-:is(.prep-stage, .gear-card, .service-button, .launch-button):focus-visible {
+:is(.gear-card, .service-button, .launch-button):focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 2px;
 }
@@ -304,10 +292,10 @@
 
 .gear-card, .service-button, .launch-button { cursor: pointer; touch-action: manipulation; }
 :is(.lobby button, .lobby-sheet button) { -webkit-tap-highlight-color: transparent; }
-:is(.prep-stage, .gear-card, .service-button, .launch-button):active { transform: translateY(1px); }
+:is(.gear-card, .service-button, .launch-button):active { transform: translateY(1px); }
 
 @media (hover: hover) {
-  :is(.prep-stage, .gear-card, .service-button, .launch-button):hover { filter: brightness(1.16); }
+  :is(.gear-card, .service-button, .launch-button):hover { filter: brightness(1.16); }
 }
 
 .lobby-sheet {
@@ -424,87 +412,6 @@
 .red-card p { color: #ca9fa5; font-size: 11px; line-height: 1.45; }
 .red-card[data-unlocked="true"] p { color: #e9b6ae; }
 
-.stage-grid {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.stage-requirement {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "brief preview purchase";
-  align-items: center;
-  flex: 0 0 auto;
-  gap: 8px;
-  padding: 9px 16px;
-  color: #dbe5e8;
-  background: #202d37;
-  border-bottom: 1px solid #4c5c64;
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.stage-requirement-copy { grid-area: brief; overflow-wrap: anywhere; }
-
-.stage-requirement-title {
-  display: block;
-  margin-bottom: 3px;
-  color: #f4d4a9;
-  font-size: 13px;
-}
-
-.stage-requirement-purchase {
-  grid-area: purchase;
-  display: grid;
-  justify-items: stretch;
-  gap: 3px;
-  text-align: center;
-}
-
-.stage-requirement-purchase .button { padding-inline: 8px; white-space: nowrap; }
-.stage-requirement-purchase .button:disabled { opacity: .78; }
-.stage-price-note { color: #efc7a2; font-size: 11px; }
-
-.stage-blueprint {
-  grid-area: preview;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  padding: 3px 6px 3px 3px;
-  border: 1px solid #475c65;
-  background: #182a34;
-}
-
-.stage-blueprint canvas {
-  display: block;
-  width: 104px;
-  height: auto;
-  image-rendering: pixelated;
-  background: #14222d;
-}
-
-.stage-blueprint figcaption { display: grid; gap: 2px; color: #9fb6bf; font-size: 10px; }
-.stage-blueprint figcaption strong { color: #d1e0e2; font-size: 11px; }
-
-.stage-option {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  min-height: 58px;
-  padding: 5px 2px;
-}
-
-.stage-option[data-state="available"] { color: #bfead7; border-color: #517c70; background: #203d3a; }
-.stage-option[data-state="complete"] { color: #f0ca9e; border-color: #725d4b; background: #332b29; }
-.stage-option[data-state="locked"] { color: #8295a0; border-color: #2e404e; background: #15212b; opacity: 1; }
-.stage-option[aria-pressed="true"] { border-color: #efc89f; box-shadow: inset 0 -2px 0 #efc89f; }
-.stage-option[data-state="locked"][data-inspected] { color: #f1cda0; border-color: #9a7659; background: #302a28; }
-.stage-option-number { font: 700 17px / 1.1 Consolas, monospace; }
-.stage-option-state { font-size: 10px; font-weight: 600; }
-
 @media (max-width: 720px) {
   .lobby {
     display: flex;
@@ -563,12 +470,4 @@
   .shop-row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 6px; }
   .shop-row .button, .cargo-row .button { min-width: 69px; max-width: 92px; font-size: 12px; padding-inline: 5px; }
   .red-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stage-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .stage-requirement {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "brief purchase" "preview preview";
-    padding-inline: 11px;
-  }
-  .stage-requirement-purchase .button { font-size: 12px; }
-  .stage-blueprint canvas { width: 86px; }
 }

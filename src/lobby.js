@@ -3,7 +3,7 @@ globalThis.createStationLobby = function createStationLobby(profile, { start }) 
   const { tileSize } = globalThis.stationMap;
   const loot = globalThis.stationLoot;
   const redIds = globalThis.stationRedLoot;
-  const stages = globalThis.stationStages;
+  const stage = globalThis.stationStages[0];
   const kinds = { weapon: 'Weapons', pack: 'Packs', armor: 'Armor' };
   const families = { pistol: 'Pistol', smg: 'SMG', rifle: 'Rifle', sniper: 'Sniper' };
   const rarityNames = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', purple: 'Epic', gold: 'Legendary', red: 'Relic' };
@@ -12,8 +12,6 @@ globalThis.createStationLobby = function createStationLobby(profile, { start }) 
   const home = byId('station-lobby');
   const raid = byId('raid-screen');
   const launch = byId('launch-raid');
-  const stagePicker = byId('lobby-stage-picker');
-  const stageNumber = byId('lobby-stage-number');
   const stageName = byId('lobby-stage-name');
   const stageObjective = byId('lobby-stage-objective');
   const wallet = byId('lobby-balance');
@@ -28,27 +26,13 @@ globalThis.createStationLobby = function createStationLobby(profile, { start }) 
   const sheetBody = byId('sheet-body');
   const sheetClose = byId('sheet-close');
   const prepBlueprint = blueprintCanvas('prep-blueprint');
-  const stageRequirement = element('section', 'stage-requirement');
-  const stageRequirementCopy = element('div', 'stage-requirement-copy');
-  const stageBlueprint = element('figure', 'stage-blueprint');
-  const stageBlueprintCanvas = blueprintCanvas();
-  const stageBlueprintCaption = element('figcaption');
-  const stageLayoutName = element('strong');
   const gearCards = home.querySelectorAll('[data-gear]');
   let section = null;
   let kind = 'weapon';
   let family = 'pistol';
   let changing = false;
-  let selectedStage;
-  let inspectedStage;
 
   home.querySelector('.prep-radar').replaceWith(prepBlueprint);
-  stageBlueprintCaption.append(stageLayoutName, element('span', null, 'Walls and paths'));
-  stageBlueprint.append(stageBlueprintCanvas, stageBlueprintCaption);
-  stageRequirement.hidden = true;
-  stageRequirement.setAttribute('aria-label', 'Stage unlock requirements');
-  stageRequirementCopy.setAttribute('aria-live', 'polite');
-  sheetBody.before(stageRequirement);
 
   function element(tag, className, label) {
     const node = document.createElement(tag);
@@ -121,28 +105,11 @@ globalThis.createStationLobby = function createStationLobby(profile, { start }) 
     return gear.protection ? `Absorbs ${gear.protection} damage` : 'No extra protection';
   }
 
-  function stageLabel(id) {
-    return `Stage ${String(id).padStart(2, '0')}`;
-  }
-
-  function unlockedStage(id) {
-    return stages.find(stage => stage.id === id && stage.id <= profile.unlockedStage);
-  }
-
-  function lobbyStage(preferredStage) {
-    selectedStage = unlockedStage(preferredStage) ?? unlockedStage(selectedStage?.id) ??
-      unlockedStage(profile.unlockedStage) ?? stages[0];
-    return selectedStage;
-  }
-
   function renderHome() {
-    const stage = lobbyStage();
     const target = loot[stage.objective];
     drawBlueprint(prepBlueprint, stage);
-    stageNumber.textContent = stageLabel(stage.id);
     stageName.textContent = stage.name;
     stageObjective.textContent = `Extract ${target.name}`;
-    stagePicker.setAttribute('aria-label', `Choose stage. Current stage ${stage.id}, ${stage.name}. Extract ${target.name}.`);
     wallet.textContent = price(profile.balance);
     const count = Object.values(profile.inventory).reduce((sum, amount) => sum + amount, 0);
     cargoCount.textContent = `${number.format(count)} to sell`;
@@ -276,82 +243,17 @@ globalThis.createStationLobby = function createStationLobby(profile, { start }) 
     sheetBody.append(exhibits);
   }
 
-  function showStageRequirement(stage) {
-    inspectedStage = stage;
-    const available = stage.id <= profile.unlockedStage;
-    const completed = profile.completedStages.includes(stage.id);
-    const previous = stages[stage.id - 2];
-    const condition = available
-      ? `Extract with ${loot[stage.objective].name} to clear this stage.`
-      : `Or extract ${loot[previous.objective].name} from ${stageLabel(previous.id)}.`;
-    const status = completed ? 'Cleared' : available ? 'Ready' : 'Locked';
-    stageRequirementCopy.replaceChildren(
-      element('strong', 'stage-requirement-title', `${stageLabel(stage.id)} ${stage.name} · ${status}`),
-      element('span', 'stage-requirement-detail', condition),
-    );
-    stageLayoutName.textContent = stage.world.layoutName ?? '';
-    stageLayoutName.hidden = !stage.world.layoutName;
-    drawBlueprint(stageBlueprintCanvas, stage);
-    stageRequirement.replaceChildren(stageRequirementCopy, stageBlueprint);
-    if (!available) {
-      const next = stage.id === profile.unlockedStage + 1;
-      const shortfall = stage.unlockPrice - profile.balance;
-      const buy = button(`Unlock ${price(stage.unlockPrice)}`, 'button-collection');
-      buy.dataset.action = 'buy-stage';
-      buy.dataset.id = stage.id;
-      buy.disabled = !next || shortfall > 0;
-      buy.setAttribute('aria-label', `Unlock ${stageLabel(stage.id)} for ${price(stage.unlockPrice)}`);
-      const actions = element('div', 'stage-requirement-purchase');
-      actions.append(buy);
-      const note = !next ? 'Unlock in order' : shortfall > 0 ? `Need ${price(shortfall)} more` : '';
-      if (note) actions.append(element('span', 'stage-price-note', note));
-      stageRequirement.append(actions);
-    }
-    stageRequirement.hidden = false;
-    sheetBody.querySelector('.stage-option[data-inspected]')?.removeAttribute('data-inspected');
-    sheetBody.querySelector(`.stage-option[data-stage="${stage.id}"]`)?.setAttribute('data-inspected', '');
-  }
-
-  function renderStages() {
-    sheetTitle.textContent = 'Choose Stage';
-    const actualCompletions = new Set(profile.completedStages);
-    sheetSummary.textContent = `${actualCompletions.size} / ${stages.length} cleared · Balance ${price(profile.balance)}`;
-    const options = element('div', 'stage-grid');
-    options.setAttribute('role', 'group');
-    options.setAttribute('aria-label', 'Stage progress');
-    for (const stage of stages) {
-      const available = stage.id <= profile.unlockedStage;
-      const completed = actualCompletions.has(stage.id);
-      const status = completed ? 'Cleared' : available ? 'Ready' : 'Locked';
-      const option = button('');
-      option.classList.add('stage-option');
-      option.dataset.stage = stage.id;
-      option.dataset.state = completed ? 'complete' : available ? 'available' : 'locked';
-      option.setAttribute('aria-pressed', String(stage.id === selectedStage.id));
-      const action = available ? status : 'Locked. View unlock requirements.';
-      option.setAttribute('aria-label', `${stageLabel(stage.id)} ${stage.name}. ${action}`);
-      option.append(element('span', 'stage-option-number', String(stage.id).padStart(2, '0')),
-        element('span', 'stage-option-state', status));
-      options.append(option);
-    }
-    sheetBody.append(options);
-    showStageRequirement(inspectedStage ?? stages[profile.unlockedStage] ?? selectedStage);
-  }
-
   function renderSheet(note = '') {
     sheetStatus.hidden = !note;
     sheetStatus.textContent = note;
-    stageRequirement.hidden = true;
     sheetBody.replaceChildren();
     if (section === 'shop') renderShop();
     else if (section === 'inventory') renderInventory();
-    else if (section === 'collection') renderCollection();
-    else renderStages();
+    else renderCollection();
   }
 
-  function refresh(preferredStage) {
+  function refresh() {
     profile.refresh(false);
-    lobbyStage(preferredStage);
     renderHome();
     if (dialog.open) renderSheet();
   }
@@ -360,24 +262,20 @@ globalThis.createStationLobby = function createStationLobby(profile, { start }) 
     profile.refresh(false);
     renderHome();
     section = nextSection;
-    inspectedStage = undefined;
     kind = nextKind;
     family = equipment.weapon[profile.loadout.weapon].family;
     dialog.dataset.section = section;
     renderSheet();
     sheetBody.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
-    if (section === 'stages') {
-      sheetBody.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
-    }
     sheetClose.focus({ preventScroll: true });
   }
 
-  function show(preferredStage) {
+  function show() {
     if (dialog.open) dialog.close();
     raid.hidden = true;
     home.hidden = false;
-    refresh(preferredStage);
+    refresh();
     launch.focus({ preventScroll: true });
   }
 
@@ -398,48 +296,10 @@ globalThis.createStationLobby = function createStationLobby(profile, { start }) 
     sameFilter?.focus({ preventScroll: true });
   }
 
-  async function buyStage(stage, control) {
-    let purchased;
-    changing = true;
-    control.disabled = true;
-    try {
-      purchased = await profile.withWriteLock(() => profile.purchaseStage(stage.id));
-    } finally {
-      changing = false;
-    }
-    if (purchased) lobbyStage(stage.id);
-    renderHome();
-    if (!dialog.open || section !== 'stages') return;
-    if (!purchased) {
-      renderSheet('Check your balance and stage progress.');
-      (stageRequirement.querySelector('button:not(:disabled)') ?? sheetClose).focus({ preventScroll: true });
-      return;
-    }
-    dialog.close();
-    stagePicker.focus({ preventScroll: true });
-  }
-
   dialog.addEventListener('click', async event => {
     const control = event.target.closest('button');
     if (!control || control.disabled || changing) return;
     const { action, id, category, family: nextFamily } = control.dataset;
-    if (section === 'stages') {
-      const stage = stages[Number(action === 'buy-stage' ? id : control.dataset.stage) - 1];
-      if (!stage) return;
-      if (action === 'buy-stage') {
-        await buyStage(stage, control);
-        return;
-      }
-      if (stage.id > profile.unlockedStage) {
-        showStageRequirement(stage);
-        return;
-      }
-      selectedStage = stage;
-      renderHome();
-      dialog.close();
-      stagePicker.focus({ preventScroll: true });
-      return;
-    }
     if (category || nextFamily) {
       changeShopFilter(control);
       return;
@@ -479,7 +339,7 @@ globalThis.createStationLobby = function createStationLobby(profile, { start }) 
   for (const card of gearCards) {
     card.addEventListener('click', () => open('shop', card.dataset.gear));
   }
-  launch.addEventListener('click', () => start(lobbyStage().id));
+  launch.addEventListener('click', () => start(stage.id));
 
   renderHome();
   return { show, hide, open, refresh };

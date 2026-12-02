@@ -1,13 +1,9 @@
 # Silent Extraction
 
-A solo pixel-art extraction game. You have three minutes to recover the mission item and reach the exit.
+The free English browser demo includes Stage 1. Search the Night Shift Depot, grab the Cargo Tag, and extract before time runs out.
 
-[Play the English browser demo](https://134255.github.io/silent-extraction-demo/)
+[Play the browser demo](https://134255.github.io/silent-extraction-demo/)
 
-## Controls
+Choose Auto Fire or Manual Fire before the raid. Click or tap to move and interact. On a touchscreen, drag to aim. In Manual Fire, click or tap a visible drone to shoot.
 
-- Mouse: move the pointer to aim and click to move, interact, or fire at a visible drone in Manual Fire.
-- Touch: drag to aim and tap to move, interact, or fire at a visible drone in Manual Fire.
-- Choose Auto Fire or Manual Fire before deployment. Extract the mission item in Manual Fire to earn an extra 60 UD.
-
-Progress is stored in the current browser. To preview the source locally, run `python -m http.server 8000` from this directory and open `http://localhost:8000/`.
+[Full edition on itch.io](https://134255.itch.io/silent-extraction)
