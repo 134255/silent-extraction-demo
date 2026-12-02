@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1018">
+  <title>Silent Extraction</title>
+  <!-- Bump the shared asset version when deploying changes to these files. -->
+  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="lobby.css?v=15">
+  <script defer src="src/map.js?v=15"></script>
+  <script defer src="src/geometry.js?v=15"></script>
+  <script defer src="src/deployment.js?v=15"></script>
+  <script defer src="src/art.js?v=15"></script>
+  <script defer src="src/loot.js?v=15"></script>
+  <script defer src="src/campaign.js?v=15"></script>
+  <script defer src="src/equipment.js?v=15"></script>
+  <script defer src="src/combat.js?v=15"></script>
+  <script defer src="src/raid.js?v=15"></script>
+  <script defer src="src/profile.js?v=15"></script>
+  <script defer src="src/lobby.js?v=15"></script>
+  <script defer src="src/game.js?v=15"></script>
+</head>
+<body>
+  <main class="lobby" id="station-lobby">
+    <header class="lobby-header">
+      <div class="station-mark" aria-hidden="true"><span></span></div>
+      <h1>Silent Extraction</h1>
+      <div class="lobby-wallet" aria-label="UD balance">
+        <span>Balance</span>
+        <strong id="lobby-balance"></strong>
+      </div>
+    </header>
+
+    <div class="lobby-grid">
+      <section class="prep-brief" aria-labelledby="prep-title">
+        <div class="prep-title">
+          <p>Solo raid</p>
+          <h2 id="prep-title">Mission Brief</h2>
+          <span class="prep-time"><span aria-hidden="true"></span>Time limit <b>03:00</b></span>
+          <button class="prep-stage" id="lobby-stage-picker" type="button" data-open="stages" aria-haspopup="dialog">
+            <span class="prep-stage-number" id="lobby-stage-number">Stage 01</span>
+            <span class="prep-stage-copy">
+              <strong id="lobby-stage-name"></strong>
+              <span id="lobby-stage-objective"></span>
+            </span>
+            <span class="prep-stage-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div class="prep-radar" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <section class="loadout" aria-labelledby="loadout-title">
+        <h2 id="loadout-title">Loadout</h2>
+        <div class="loadout-deck">
+          <button class="gear-card" type="button" data-gear="weapon" aria-haspopup="dialog">
+            <span class="gear-card-kicker">Weapon</span>
+            <canvas width="64" height="40" aria-hidden="true"></canvas>
+            <span class="gear-card-name"></span>
+            <span class="gear-card-stat"></span>
+          </button>
+          <button class="gear-card" type="button" data-gear="pack" aria-haspopup="dialog">
+            <span class="gear-card-kicker">Pack</span>
+            <canvas width="64" height="40" aria-hidden="true"></canvas>
+            <span class="gear-card-name"></span>
+            <span class="gear-card-stat"></span>
+          </button>
+          <button class="gear-card" type="button" data-gear="armor" aria-haspopup="dialog">
+            <span class="gear-card-kicker">Armor</span>
+            <canvas width="64" height="40" aria-hidden="true"></canvas>
+            <span class="gear-card-name"></span>
+            <span class="gear-card-stat"></span>
+          </button>
+        </div>
+      </section>
+
+      <nav class="lobby-services" aria-label="Depot services">
+        <button class="service-button" type="button" data-open="shop" aria-haspopup="dialog">
+          <span class="service-icon service-shop" aria-hidden="true"></span>
+          <span class="service-copy"><strong>Gear Shop</strong><span>Buy equipment with UD</span></span>
+          <span class="service-chev" aria-hidden="true">›</span>
+        </button>
+        <button class="service-button" type="button" data-open="inventory" aria-haspopup="dialog">
+          <span class="service-icon service-cargo" aria-hidden="true"></span>
+          <span class="service-copy"><strong>Cargo Storage</strong><span id="lobby-cargo-count">0 items to sell</span></span>
+          <span class="service-chev" aria-hidden="true">›</span>
+        </button>
+        <button class="service-button" type="button" data-open="collection" aria-haspopup="dialog">
+          <span class="service-icon service-collection" aria-hidden="true"></span>
+          <span class="service-copy"><strong>Relic Collection</strong><span id="lobby-red-count">0 / 10 collected</span></span>
+          <span class="service-chev" aria-hidden="true">›</span>
+        </button>
+      </nav>
+    </div>
+
+    <footer class="prep-footer">
+      <p id="lobby-save-note" hidden>This browser cannot save your progress.</p>
+      <p id="lobby-weapon-risk" hidden>Gear bought with UD is lost if you fail, run out of time, or abandon the raid.</p>
+      <fieldset class="prep-fire-mode">
+        <legend>Fire mode</legend>
+        <div class="prep-fire-options">
+          <label>
+            <input type="radio" name="raid-fire-mode" value="auto" checked>
+            <span><strong>Auto Fire</strong><small>Fire at drones in sight</small></span>
+          </label>
+          <label>
+            <input type="radio" name="raid-fire-mode" value="manual">
+            <span><strong>Manual Fire</strong><small>Aim and tap · +60 UD for clearing the stage</small></span>
+          </label>
+        </div>
+      </fieldset>
+      <button class="launch-button" id="launch-raid" type="button">
+        <span>Start Raid</span><span aria-hidden="true">→</span>
+      </button>
+    </footer>
+  </main>
+
+  <main class="station" id="raid-screen" hidden>
+    <header class="station-header">
+      <div class="station-mark" aria-hidden="true"><span></span></div>
+      <h1>Silent Extraction</h1>
+      <div class="header-actions">
+        <button class="button button-quiet" id="reset-map" type="button">Abandon Raid</button>
+      </div>
+    </header>
+
+    <div class="station-console">
+      <section class="map-panel" aria-label="Depot map">
+        <dl class="map-vitals">
+          <div class="vital vital-health">
+            <dt>HP</dt>
+            <dd>
+              <span class="vital-number" id="player-health">5 / 5</span>
+              <progress id="player-health-meter" aria-label="Player health" max="5" value="5"></progress>
+            </dd>
+          </div>
+          <div class="vital vital-armor">
+            <dt>Armor</dt>
+            <dd><span class="vital-number" id="raid-armor">—</span></dd>
+          </div>
+          <div class="vital vital-area">
+            <dt>Area</dt>
+            <dd id="sector-name">Signal Desk</dd>
+          </div>
+          <div class="vital vital-defeated">
+            <dt>KOs</dt>
+            <dd class="vital-number" id="defeated-count">0</dd>
+          </div>
+          <div class="vital vital-clock">
+            <dt>Time</dt>
+            <dd><span class="vital-number" id="raid-timer">03:00</span></dd>
+          </div>
+        </dl>
+        <div class="raid-order">
+          <span class="raid-stage" id="raid-stage"></span>
+          <span id="raid-objective" aria-live="polite"></span>
+        </div>
+        <div class="map-frame">
+          <canvas id="map-view" width="576" height="384" tabindex="0" aria-label="Top-down raid map" aria-describedby="controls">
+            This map requires a browser with Canvas support.
+          </canvas>
+          <section class="raid-result" id="raid-result" aria-labelledby="result-title" hidden>
+            <div class="result-card">
+              <h2 id="result-title" tabindex="-1"></h2>
+              <p id="result-text"></p>
+              <div class="result-actions">
+                <button class="button button-collection" id="result-collection" type="button" aria-haspopup="dialog">View Relics</button>
+                <button class="button button-quiet" id="result-market" type="button" aria-haspopup="dialog">Sell Cargo</button>
+                <button class="button button-exit" id="result-retry" type="button">Return to Brief</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="raid-console" aria-label="Raid status">
+        <section class="satchel" aria-labelledby="satchel-title">
+          <h2 id="satchel-title">Your Pack</h2>
+          <ul class="inventory" id="inventory" aria-label="Carried cargo"></ul>
+        </section>
+
+        <div class="raid-actions">
+          <p class="raid-weapon" id="raid-weapon"></p>
+          <button class="button button-exit" id="go-exit" type="button">Go to Exit</button>
+        </div>
+
+        <section class="loot-choice" id="loot-choice" aria-labelledby="choice-text" hidden>
+          <div class="loot-choice-header">
+            <p id="choice-text"></p>
+            <button class="button button-quiet" id="close-loot" type="button" hidden>Close</button>
+          </div>
+          <div class="ground-items" id="ground-items" role="group" aria-label="Ground loot" hidden></div>
+          <div class="choice-actions">
+            <button class="button button-collection" id="replace-loot" type="button" hidden>Replace</button>
+            <button class="button button-quiet" id="drop-loot" type="button" hidden>Drop</button>
+            <button class="button button-quiet" id="skip-loot" type="button" hidden>Skip</button>
+          </div>
+        </section>
+
+        <div class="status-panel">
+          <p class="map-status" id="status-text" role="status">Search crates and carry the loot to the exit.</p>
+          <progress id="action-progress" aria-label="Current action progress" max="1" value="0" hidden></progress>
+        </div>
+      </aside>
+
+      <p class="controls" id="controls">
+        <span class="desktop-controls"><span><b>Mouse</b> Aim</span> <span><b>Click</b> Move or interact</span></span>
+        <span class="touch-controls"><span><b>Tap</b> Move or interact</span> <span><b>Drag</b> Aim</span></span>
+        <span id="raid-fire-controls">Auto Fire targets drones in sight</span>
+        <span class="sight-legend"><i aria-hidden="true"></i>Orange shows patrol sight</span>
+      </p>
+    </div>
+  </main>
+
+  <dialog class="lobby-sheet" id="lobby-dialog" aria-labelledby="sheet-title">
+    <header class="sheet-header">
+      <div>
+        <h2 id="sheet-title"></h2>
+        <p id="sheet-summary"></p>
+      </div>
+      <form method="dialog">
+        <button class="button button-quiet" id="sheet-close" type="submit" autofocus>Close</button>
+      </form>
+    </header>
+    <p class="sheet-status" id="sheet-status" role="status" hidden></p>
+    <div class="sheet-body" id="sheet-body"></div>
+  </dialog>
+</body>
+</html>
