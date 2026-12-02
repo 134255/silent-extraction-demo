@@ -2,7 +2,7 @@
 
 The free English browser demo includes Stage 1. Search the Night Shift Depot, grab the Cargo Tag, and extract before time runs out.
 
-[Play First Raid on desktop or mobile](https://134255.github.io/silent-extraction-demo/portal/) · [Watch the gameplay trailer](https://134255.github.io/silent-extraction-demo/press/silent-extraction-trailer.mp4)
+[Play First Raid on desktop or mobile](https://134255.github.io/silent-extraction-demo/portal/) · [Watch the gameplay trailer](https://134255.github.io/silent-extraction-demo/press/silent-extraction-trailer.mp4?cut=2)
 
 [Play the browser demo](https://134255.github.io/silent-extraction-demo/)
 
